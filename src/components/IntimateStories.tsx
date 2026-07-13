@@ -189,14 +189,14 @@ export default function IntimateStories({ onOpenBooking }: IntimateStoriesProps)
           {lang === "ar" ? "ربما حان الوقت." : "Perhaps, it is time."}
         </p>
 
-        {/* Final Interactive Booking CTA */}
+        {/* Final Interactive Booking CTA — Restrained Editorial Text link */}
         <button
           ref={ctaRef}
           onClick={onOpenBooking}
-          className="px-12 py-4 rounded-full bg-[#D6B07A] text-[#231E19] text-sm uppercase tracking-widest font-semibold hover:bg-[#FAF7F2] hover:scale-105 transition-all duration-700 shadow-2xl shadow-[#D6B07A]/20"
+          className="text-sm tracking-[0.25em] uppercase text-[#D6B07A] border-b border-[#D6B07A]/30 pb-2 hover:border-[#FAF7F2] hover:text-[#FAF7F2] transition-all duration-700 cursor-pointer focus:outline-none"
           style={{ fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-sans-latin)" }}
         >
-          {lang === "ar" ? "احجزي تجربتك الآن" : "Book Your Experience Now"}
+          {lang === "ar" ? "ابدأ رحلتك" : "Begin your journey"}
         </button>
       </div>
 
