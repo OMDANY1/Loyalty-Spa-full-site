@@ -12,6 +12,10 @@ export default function PreLoader({ onComplete }: PreLoaderProps) {
   const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
+    // Lock scrolling on mount to ensure smooth intro ritual
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
     // Step 0 -> 1: Transition text after 2.8 seconds
     const timer1 = setTimeout(() => {
       setStep(1);
@@ -26,12 +30,20 @@ export default function PreLoader({ onComplete }: PreLoaderProps) {
     const timer3 = setTimeout(() => {
       setIsDone(true);
       onComplete();
+      
+      // Restore scrolling after unmounting
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     }, 6600);
 
     return () => {
       clearTimeout(timer1);
       clearTimeout(timer2);
       clearTimeout(timer3);
+      
+      // Safeguard cleanup: restore scrolling
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
   }, [onComplete]);
 

@@ -41,24 +41,6 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
 
     gsap.ticker.lagSmoothing(0);
 
-    // Sync ScrollTrigger scrollProxy for advanced pinning if needed
-    ScrollTrigger.scrollerProxy(document.body, {
-      scrollTop(value) {
-        if (arguments.length) {
-          lenis.scrollTo(value!);
-        }
-        return lenis.scroll;
-      },
-      getBoundingClientRect() {
-        return {
-          top: 0,
-          left: 0,
-          width: window.innerWidth,
-          height: window.innerHeight,
-        };
-      },
-    });
-
     return () => {
       lenis.destroy();
       gsap.ticker.remove(updateRaf);
