@@ -11,58 +11,58 @@ interface Tier {
   points: string;
   benefitsAr: string[];
   benefitsEn: string[];
-  bgClass: string; // Dynamic CSS gradient/material mapping
-  textClass: string;
+  bg: string;
+  textColor: string;
 }
 
 export default function LoyaltyJourney() {
   const { lang } = useApp();
   const containerRef = useRef<HTMLDivElement>(null);
-  const cameraRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
-  const orbRef = useRef<SVGCircleElement>(null);
-  const [activeTier, setActiveTier] = useState(0);
+  const pointerRef = useRef<SVGCircleElement>(null);
+  const pointerGlowRef = useRef<SVGCircleElement>(null);
+  const [activeTier, setActiveTier] = useState<number>(0);
 
   const tiers: Tier[] = [
     {
       id: "bronze",
-      arName: "المسار النحاسي — البرونزي",
-      enName: "Bronze Path — Raw & Earthy",
+      arName: "برونزي",
+      enName: "Bronze Tier",
       points: "0 - 500",
-      benefitsAr: ["خصم ٥٪ على كافة الخدمات", "هدية عيد ميلاد فاخرة", "قسيمة ترحيبية خاصة عند التسجيل"],
-      benefitsEn: ["5% off all spa services", "Bespoke birthday gift certificate", "Exclusive welcome voucher"],
-      bgClass: "material-bronze",
-      textClass: "text-[#E8D4B5]"
+      benefitsAr: ["خصم ٥٪ على كافة الخدمات", "هدية فاخرة في عيد ميلادك", "قسيمة ترحيبية خاصة عند الانضمام"],
+      benefitsEn: ["5% off all spa services", "Special luxury gift on your birthday", "Welcome discount voucher on sign-up"],
+      bg: "#2A241F", // Deep copper/earth
+      textColor: "#E8D4B5",
     },
     {
       id: "silver",
-      arName: "المسار الفضي — الانعكاس",
-      enName: "Silver Path — Reflection",
+      arName: "فضي",
+      enName: "Silver Tier",
       points: "501 - 1,500",
-      benefitsAr: ["خصم ١٠٪ على كافة الخدمات", "أولوية الحجز في نهاية الأسبوع", "جلسات استشارية مجانية"],
-      benefitsEn: ["10% off all spa services", "Priority weekend booking", "Complimentary wellness consult"],
-      bgClass: "material-silver",
-      textClass: "text-[#231E19]"
+      benefitsAr: ["خصم ١٠٪ على كافة الخدمات", "أولوية الحجز وجلسات مخصصة", "هدية فاخرة في عيد ميلادك"],
+      benefitsEn: ["10% off all spa services", "Priority booking window", "Special luxury gift on your birthday"],
+      bg: "#C4B9A7", // Slate silver/sand
+      textColor: "#231E19",
     },
     {
       id: "gold",
-      arName: "المسار الذهبي — الدلال",
-      enName: "Gold Path — Refined Direction",
+      arName: "ذهبي",
+      enName: "Gold Tier",
       points: "1,501 - 5,000",
-      benefitsAr: ["خصم ١٥٪ على كافة الخدمات", "دخول غير محدود لمرافق الاسترخاء", "جلسات إضافية مجانية شهرياً"],
-      benefitsEn: ["15% off all spa services", "Unlimited relaxation facility access", "One complimentary add-on monthly"],
-      bgClass: "material-gold",
-      textClass: "text-[#3E352B]"
+      benefitsAr: ["خصم ١٥٪ على كافة الخدمات", "دخول مجاني لمرافق الهدوء والمياه", "قسائم دعوة للأصدقاء مجانية"],
+      benefitsEn: ["15% off all spa services", "Complimentary access to water facilities", "Guest pass vouchers for companions"],
+      bg: "#FAF7F2", // Cream gold
+      textColor: "#3E352B",
     },
     {
       id: "platinum",
-      arName: "المسار البلاتيني — الفراغ والضوء",
-      enName: "Platinum Circle — Maximum Restraint",
+      arName: "بلاتيني",
+      enName: "Platinum Circle",
       points: "5,001+",
-      benefitsAr: ["خصم ٢٠٪ على كافة الخدمات", "مستشار استشفاء شخصي مخصص", "جلسات سرية مخصصة لأعضاء الدائرة"],
-      benefitsEn: ["20% off all spa services", "Personal dedicated wellness concierge", "Private after-hours sanctuary access"],
-      bgClass: "material-platinum",
-      textClass: "text-[#FAF7F2]"
+      benefitsAr: ["خصم ٢٠٪ على كافة الخدمات", "مستشار عافية خاص وتصميم باقات مخصصة", "علاجات حصرية لأعضاء الدائرة البلاتينية"],
+      benefitsEn: ["20% off all spa services", "Personal dedicated wellness advisor", "Bespoke treatments & members-only rituals"],
+      bg: "#0F0D0B", // Charcoal metallic
+      textColor: "#FAF7F2",
     }
   ];
 
@@ -73,18 +73,20 @@ export default function LoyaltyJourney() {
     if (!path) return;
 
     const pathLength = path.getTotalLength();
+    
+    // Set up the path dasharray to trace it
     gsap.set(path, { strokeDasharray: pathLength, strokeDashoffset: pathLength });
 
-    // Pin loyalty scene
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: containerRef.current,
         start: "top top",
         end: "+=300%",
-        scrub: 1.0,
+        scrub: 0.8,
         pin: true,
         pinSpacing: true,
         onUpdate: (self) => {
+          // Determine active tier based on scroll progress
           const progress = self.progress;
           if (progress < 0.25) {
             setActiveTier(0);
@@ -99,14 +101,14 @@ export default function LoyaltyJourney() {
       }
     });
 
-    // 1. Draw ribbon path
+    // 1. Animate path drawing and pointer location along the SVG path
     tl.to(path, {
       strokeDashoffset: 0,
       ease: "none",
       duration: 3.0
     }, 0);
 
-    // 2. Drive orb on the path
+    // Track the pointer location along the path using GSAP motionpath-like manual positioning
     tl.to({ val: 0 }, {
       val: 1,
       ease: "none",
@@ -114,29 +116,14 @@ export default function LoyaltyJourney() {
       onUpdate: function() {
         const progressVal = this.targets()[0].val;
         const point = path.getPointAtLength(progressVal * pathLength);
-        if (orbRef.current) {
-          orbRef.current.setAttribute("cx", point.x.toString());
-          orbRef.current.setAttribute("cy", point.y.toString());
+        if (pointerRef.current && pointerGlowRef.current) {
+          pointerRef.current.setAttribute("cx", point.x.toString());
+          pointerRef.current.setAttribute("cy", point.y.toString());
+          pointerGlowRef.current.setAttribute("cx", point.x.toString());
+          pointerGlowRef.current.setAttribute("cy", point.y.toString());
         }
       }
     }, 0);
-
-    // 3. Camera Panning / Tilting Effect (spatial tracking)
-    // Scales and translates the camera container to follow the orb's movement!
-    tl.fromTo(cameraRef.current,
-      { scale: 1.0, rotate: 0, x: 0, y: 0 },
-      { scale: 1.15, rotate: -2, x: 30, y: -20, ease: "power1.inOut", duration: 1.5 },
-      0
-    );
-
-    tl.to(cameraRef.current, {
-      scale: 1.0,
-      rotate: 2,
-      x: -40,
-      y: 40,
-      ease: "power1.inOut",
-      duration: 1.5
-    }, 1.5);
 
     return () => {
       ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
@@ -149,117 +136,108 @@ export default function LoyaltyJourney() {
     <section
       ref={containerRef}
       id="loyalty"
-      className={`relative w-full h-screen overflow-hidden transition-all duration-[1200ms] ease-out ${activeTierData.bgClass} ${activeTierData.textClass}`}
+      className="relative w-full h-screen overflow-hidden transition-colors duration-[1000ms] cubic-bezier(0.16, 1, 0.3, 1) flex items-center"
+      style={{ backgroundColor: activeTierData.bg, color: activeTierData.textColor }}
     >
-      {/* Motivated directional light beam */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-[#D6B07A]/10 to-transparent blur-[140px] pointer-events-none mix-blend-soft-light" />
-
       {/* Narrative Section Header */}
       <div className="absolute top-16 left-6 md:left-12 z-20">
         <span
-          className="text-xs uppercase tracking-[0.25em] text-[#D6B07A] block mb-2 font-mono"
+          className="text-xs uppercase tracking-[0.2em] text-[#D6B07A] block mb-2"
           style={{ fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-sans-latin)" }}
         >
-          {lang === "ar" ? "المسار والرحلة" : "The Path of Return"}
+          {lang === "ar" ? "برنامج الولاء" : "Loyalty Journey"}
         </span>
         <h2
-          className="text-2xl md:text-5xl font-extralight leading-tight"
+          className="text-3xl md:text-5xl font-extralight leading-tight"
           style={{ fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-latin)" }}
         >
-          {lang === "ar" ? "رحلة العودة للذات" : "A Spatial Progression"}
+          {lang === "ar" ? "كل زيارة تقربكِ أكثر" : "Every Visit Brings You Closer"}
         </h2>
       </div>
 
-      {/* Camera/Viewport Tracking Container */}
-      <div
-        ref={cameraRef}
-        className="w-full h-full flex flex-col md:flex-row items-center justify-between max-w-[1400px] mx-auto px-6 md:px-12 relative z-10 transition-transform duration-700"
-      >
+      {/* Viewport Splitting Grid */}
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12 w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center h-full relative z-10">
         
-        {/* Left: Spatial Ribbon Path SVG (6 cols) */}
-        <div className="w-full md:w-1/2 h-[55vh] flex justify-center items-center relative">
-          <svg viewBox="0 0 250 500" className="w-full h-full text-[#D6B07A] overflow-visible">
-            {/* Ambient shadow gradient */}
+        {/* Left Side: SVG Path Timeline Journey (6 cols) */}
+        <div className="col-span-1 md:col-span-6 flex justify-center items-center h-[60vh]">
+          <svg viewBox="0 0 300 500" className="w-full h-full text-[#D6B07A]">
+            {/* Background path line */}
             <path
-              d="M 125 15 C 30 115, 220 230, 125 330 C 30 430, 220 450, 125 485"
+              d="M 150 20 Q 50 120, 150 220 T 150 420 Q 250 450, 150 480"
               fill="none"
-              stroke="rgba(0,0,0,0.15)"
-              strokeWidth="10"
-              strokeLinecap="round"
+              stroke={activeTierData.id === "platinum" ? "#FAF7F2" : "#3E352B"}
+              strokeWidth="2"
+              opacity="0.1"
             />
-            {/* The physical material path ribbon */}
+            {/* Active drawn path line */}
             <path
               ref={pathRef}
-              d="M 125 15 C 30 115, 220 230, 125 330 C 30 430, 220 450, 125 485"
+              d="M 150 20 Q 50 120, 150 220 T 150 420 Q 250 450, 150 480"
               fill="none"
-              stroke="url(#pathGradient)"
-              strokeWidth="4"
+              stroke="#D6B07A"
+              strokeWidth="3.5"
               strokeLinecap="round"
             />
             
-            {/* Glowing gold marble pointer */}
-            <circle ref={orbRef} cx="125" cy="15" r="8" fill="#FAF7F2" filter="drop-shadow(0px 0px 8px #D6B07A)" />
+            {/* Interactive static nodes along path */}
+            <circle cx="150" cy="20" r="6" fill="#D6B07A" />
+            <circle cx="118" cy="180" r="6" fill="#D6B07A" />
+            <circle cx="150" cy="320" r="6" fill="#D6B07A" />
+            <circle cx="150" cy="480" r="6" fill="#D6B07A" />
 
-            {/* Gradient definition */}
-            <defs>
-              <linearGradient id="pathGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#A57E44" />
-                <stop offset="50%" stopColor="#E8D4B5" />
-                <stop offset="100%" stopColor="#FAF7F2" />
-              </linearGradient>
-            </defs>
+            {/* Glowing Tracker Marble */}
+            <circle ref={pointerGlowRef} cx="150" cy="20" r="14" fill="#D6B07A" opacity="0.3" className="animate-pulse" />
+            <circle ref={pointerRef} cx="150" cy="20" r="6" fill="#FAF7F2" />
           </svg>
         </div>
 
-        {/* Right: Editorial Annotation Box (5 cols) */}
-        <div className="w-full md:w-5/12 flex flex-col justify-center select-none">
+        {/* Right Side: Environment Benefits Card (6 cols) */}
+        <div className="col-span-1 md:col-span-6 flex flex-col justify-center h-full">
           <div
-            className="transition-all duration-[1000ms] ease-out"
-            style={{ textAlign: lang === "ar" ? "right" : "left" }}
+            className="p-8 md:p-12 rounded-3xl border transition-all duration-[800ms] ease-in-out backdrop-blur-md"
+            style={{
+              borderColor: activeTierData.id === "platinum" ? "rgba(254,247,242,0.15)" : "rgba(35,30,25,0.1)",
+              backgroundColor: activeTierData.id === "platinum" ? "rgba(254,247,242,0.03)" : "rgba(35,30,25,0.03)",
+              textAlign: lang === "ar" ? "right" : "left"
+            }}
           >
             <span
-              className="text-[9px] uppercase tracking-[0.3em] text-[#D6B07A] block mb-2 font-mono"
+              className="text-xs uppercase tracking-widest text-[#D6B07A] block mb-2"
               style={{ fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-sans-latin)" }}
             >
-              {lang === "ar" ? "المرحلة الحالية" : "Active State"}
+              {lang === "ar" ? "المستوى الحالي" : "Current Environment"}
             </span>
 
             <h3
-              className="text-4xl md:text-6xl font-extralight mb-1 leading-tight"
+              className="text-4xl md:text-6xl font-light mb-1"
               style={{ fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-latin)" }}
             >
               {lang === "ar" ? activeTierData.arName : activeTierData.enName}
             </h3>
 
-            <p className="text-xs tracking-[0.25em] text-[#D6B07A] font-mono mb-8">
-              {activeTierData.points} {lang === "ar" ? "نقطة تراكمية" : "cumulative points"}
+            <p className="text-xs tracking-widest text-[#D6B07A] mb-8">
+              {activeTierData.points} {lang === "ar" ? "نقطة" : "Points"}
             </p>
 
-            {/* Editorial inline annotations — No card background */}
-            <div className="space-y-6">
+            <ul className="space-y-4">
               {(lang === "ar" ? activeTierData.benefitsAr : activeTierData.benefitsEn).map((benefit, idx) => (
-                <div
+                <li
                   key={idx}
-                  className="flex items-start gap-4 border-l border-[#D6B07A]/25 pl-4 py-1"
+                  className="flex items-start gap-3 text-sm md:text-base font-light"
+                  style={{ fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-sans-latin)" }}
                 >
-                  <span className="text-xs text-[#D6B07A] font-mono">0{idx + 1}</span>
-                  <p
-                    className="text-sm md:text-base font-light leading-relaxed opacity-95"
-                    style={{ fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-sans-latin)" }}
-                  >
-                    {benefit}
-                  </p>
-                </div>
+                  <span className="text-[#D6B07A] mt-1.5">•</span>
+                  <span>{benefit}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
 
       </div>
 
-      {/* Guide text */}
-      <div className="absolute bottom-12 right-6 md:right-12 z-20 text-[9px] tracking-widest uppercase opacity-45">
-        {lang === "ar" ? "اسحبي للأسفل للمضي في مسار الاسترجاع" : "Scroll down to advance path"}
+      <div className="absolute bottom-12 right-6 md:right-12 z-20 text-[10px] tracking-widest uppercase opacity-40">
+        {lang === "ar" ? "اسحبي للأسفل للمضي في المسار" : "Scroll down to advance the path"}
       </div>
     </section>
   );
