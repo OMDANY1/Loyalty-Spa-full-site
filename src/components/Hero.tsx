@@ -1,130 +1,149 @@
 "use client";
-import Image from "next/image";
-import Animate from "./Animate";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useApp } from "@/contexts/AppContext";
-import { InfinityIcon, SpaStoneIcon, WhatsAppIcon } from "./SpaIcons";
 
 export default function Hero() {
-  const { t } = useApp();
+  const { lang } = useApp();
+  const heroRef = useRef<HTMLDivElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<SVGPathElement>(null);
 
-  const scrollToServices = () =>
-    document.getElementById("services-nav")?.scrollIntoView({ behavior: "smooth" });
-  const scrollToBooking = () =>
-    document.getElementById("massage")?.scrollIntoView({ behavior: "smooth" });
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: heroRef.current,
+        start: "top top",
+        end: "bottom top",
+        scrub: 1.2,
+        pin: true,
+        pinSpacing: false,
+      },
+    });
+
+    // 1. Zoom Out camera effect: Starts extremely close (scale: 2.5), zooms out to reveal context (scale: 1)
+    tl.fromTo(
+      bgRef.current,
+      { scale: 2.2, filter: "brightness(0.5) blur(4px)" },
+      { scale: 1.0, filter: "brightness(0.35) blur(0px)", ease: "power1.inOut" }
+    );
+
+    // 2. Discover typography: "جدد روحك" slowly fades in and slides up, feeling part of the architecture
+    tl.fromTo(
+      titleRef.current,
+      { y: 60, opacity: 0, letterSpacing: "0.2em" },
+      { y: 0, opacity: 1, letterSpacing: lang === "ar" ? "0em" : "0.05em", duration: 0.8, ease: "power2.out" },
+      "-=0.6"
+    );
+
+    // 3. Supporting text and CTAs fade in slowly after curiosity is established
+    tl.fromTo(
+      [subtitleRef.current, ctaRef.current],
+      { y: 40, opacity: 0 },
+      { y: 0, opacity: 1, stagger: 0.2, duration: 0.6, ease: "power2.out" },
+      "-=0.4"
+    );
+
+    // 4. Transform the breathing line from Preloader to a divider line
+    tl.fromTo(
+      lineRef.current,
+      { strokeDasharray: "10 500", strokeDashoffset: 50 },
+      { strokeDasharray: "500 500", strokeDashoffset: 0, duration: 1.0, ease: "power1.inOut" },
+      "-=0.8"
+    );
+
+    return () => {
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+    };
+  }, [lang]);
 
   return (
     <section
+      ref={heroRef}
       id="hero"
-      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
-      style={{ background: "var(--hero-bg)" }}
+      className="relative w-full h-screen overflow-hidden bg-[#0F0D0B] flex flex-col justify-between"
     >
-      {/* Ambient orbs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div className="absolute top-1/4 right-1/4 w-96 h-96 rounded-full opacity-20 blur-3xl"
-          style={{ background: "radial-gradient(circle, #D6B07A 0%, transparent 70%)" }} />
-        <div className="absolute bottom-1/4 left-1/4 w-80 h-80 rounded-full opacity-15 blur-3xl"
-          style={{ background: "radial-gradient(circle, #D6B07A 0%, transparent 70%)" }} />
-      </div>
+      {/* Abstract luxury texture background: starts super zoomed-in */}
+      <div
+        ref={bgRef}
+        className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat will-change-transform"
+        style={{
+          backgroundImage: "url('/hero_stone_texture.png')",
+        }}
+      />
 
-      {/* Decorative infinity */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none"
-        aria-hidden="true" style={{ opacity: 0.05 }}>
-        <InfinityIcon size={700} color="#D6B07A" strokeWidth={0.8} />
-      </div>
+      {/* Gentle water reflection overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0F0D0B] via-transparent to-transparent opacity-80" />
 
-      {/* Spa stone decorations */}
-      <div className="absolute bottom-12 right-8 md:right-24 opacity-10 pointer-events-none" aria-hidden="true">
-        <SpaStoneIcon size={60} color="#D6B07A" strokeWidth={1} />
-      </div>
-      <div className="absolute bottom-12 left-8 md:left-24 opacity-10 pointer-events-none" aria-hidden="true">
-        <SpaStoneIcon size={42} color="#D6B07A" strokeWidth={1} />
-      </div>
+      {/* Soft moving ambient light spot */}
+      <div className="absolute top-1/4 left-1/3 w-[500px] h-[500px] bg-[#D6B07A]/10 rounded-full blur-[140px] animate-pulse-slow" />
 
-      {/* Content */}
-      <div className="relative z-10 flex flex-col items-center text-center px-5 max-w-3xl mx-auto w-full">
-        {/* Logo */}
-        <Animate
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
-          className="mb-10 reveal-animate"
+      {/* Spacer for header */}
+      <div className="h-20" />
+
+      {/* Cinematic Copy Composition */}
+      <div className="relative z-10 flex-grow flex flex-col items-center justify-center text-center px-6 md:px-12">
+        <h1
+          ref={titleRef}
+          className="text-5xl md:text-8xl font-extralight text-[#FAF7F2] select-none tracking-wide text-shadow-lg"
+          style={{
+            fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-latin)",
+            textShadow: "0px 4px 30px rgba(0,0,0,0.5)",
+          }}
         >
-          <div className="relative mx-auto" style={{ width: 220, height: 220 }}>
-            <Image src="/logo.png" alt="Loyalty Spa — سبا لويالتي" fill priority className="object-contain" />
-          </div>
-        </Animate>
+          {lang === "ar" ? "جدد روحك" : "Reclaim Your Essence"}
+        </h1>
 
-        {/* Headline */}
-        <Animate
-          tag="h1"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
-          className="ar-text font-bold mb-5 reveal-animate"
-          style={{ fontSize: "clamp(1.6rem, 5vw, 3.5rem)", lineHeight: 1.45, color: "#FAF7F2", letterSpacing: 0 }}
+        <p
+          ref={subtitleRef}
+          className="mt-6 text-base md:text-xl font-light text-[#E6DFD5]/80 max-w-xl mx-auto leading-relaxed"
+          style={{ fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-sans-latin)" }}
         >
-          {t.hero.title1}
-          <br />
-          <span style={{
-            background: "linear-gradient(135deg, #D6B07A, #E5C99A, #B8924E)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}>
-            {t.hero.title2}
-          </span>
-        </Animate>
+          {lang === "ar"
+            ? "مساحة صُممت لتعيدك إلى توازنك."
+            : "A sensory sanctuary designed to restore your equilibrium."}
+        </p>
 
-        {/* Subtitle */}
-        <Animate
-          tag="p"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
-          className="ar-text mb-10 max-w-lg reveal-animate"
-          style={{ fontSize: "clamp(0.95rem, 2.5vw, 1.15rem)", color: "rgba(250,247,242,0.7)", lineHeight: 1.8, letterSpacing: 0 }}
-        >
-          {t.hero.subtitle}
-        </Animate>
-
-        {/* CTAs */}
-        <Animate
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
-          className="flex flex-col sm:flex-row gap-4 justify-center items-center reveal-animate"
+        {/* Cinematic CTAs - delayed and understated to trigger curiosity first */}
+        <div
+          ref={ctaRef}
+          className="mt-10 flex flex-col sm:flex-row items-center gap-6 justify-center"
         >
           <a
-            href="https://wa.link/ufu6rv"
-            target="_blank"
-            rel="noopener noreferrer"
-            id="hero-cta-book"
-            className="btn-primary"
+            href="#state-explorer"
+            className="group px-8 py-3 rounded-full border border-[#D6B07A]/40 text-[#D6B07A] text-sm tracking-widest uppercase hover:border-[#FAF7F2] hover:text-[#FAF7F2] transition-all duration-700 backdrop-blur-sm"
+            style={{ fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-sans-latin)" }}
           >
-            <span className="ar-text">{t.hero.bookNow}</span>
-            <WhatsAppIcon size={20} />
+            {lang === "ar" ? "ابدأ رحلتك" : "Begin Journey"}
           </a>
-          <button onClick={scrollToServices} id="hero-cta-services" className="btn-outline">
-            <span className="ar-text">{t.hero.viewServices}</span>
-          </button>
-        </Animate>
-
-        {/* Scroll indicator */}
-        <Animate
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.8 }}
-          className="mt-16 flex flex-col items-center gap-2 reveal-animate"
-        >
-          <Animate
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            className="w-6 h-10 rounded-full flex items-start justify-center p-1"
-            style={{ border: "2px solid rgba(214,176,122,0.4)" }}
+          <a
+            href="#rituals"
+            className="text-xs tracking-widest uppercase text-[#FAF7F2]/60 hover:text-[#D6B07A] transition-colors duration-500 py-2"
+            style={{ fontFamily: lang === "ar" ? "var(--font-arabic)" : "var(--font-sans-latin)" }}
           >
-            <div className="w-1 h-2 rounded-full" style={{ background: "#D6B07A" }} />
-          </Animate>
-        </Animate>
+            {lang === "ar" ? "احجز تجربتك" : "Book Ritual"}
+          </a>
+        </div>
+      </div>
+
+      {/* Decorative breathing transition line morphing into the next section */}
+      <div className="relative z-10 w-full flex justify-center pb-12">
+        <svg viewBox="0 0 400 20" className="w-64 h-6 text-[#D6B07A]/30">
+          <path
+            ref={lineRef}
+            d="M 10 10 Q 200 10, 390 10"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeLinecap="round"
+          />
+        </svg>
       </div>
     </section>
   );

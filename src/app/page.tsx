@@ -1,48 +1,54 @@
 "use client";
-import dynamic from "next/dynamic";
-
-const FloatingParticles = dynamic(() => import("@/components/FloatingParticles"), { ssr: false });
-
-import SiteHeader from "@/components/SiteHeader";
-import ServicesNav from "@/components/ServicesNav";
+import { useState } from "react";
+import PreLoader from "@/components/PreLoader";
+import SmoothScroll from "@/components/SmoothScroll";
+import AdaptiveHeader from "@/components/AdaptiveHeader";
 import Hero from "@/components/Hero";
-import MassageSection from "@/components/MassageSection";
-import AdditionsSection from "@/components/AdditionsSection";
-import CavitationSection from "@/components/CavitationSection";
-import FacialCleansingSection from "@/components/FacialCleansingSection";
-import MoroccanBathSection from "@/components/MoroccanBathSection";
-import HairServicesSection from "@/components/HairServicesSection";
-import ThreadBraidingSection from "@/components/ThreadBraidingSection";
-import SpaSection from "@/components/SpaSection";
-import WaxSection from "@/components/WaxSection";
-import HairTreatmentsSection from "@/components/HairTreatmentsSection";
-import Footer from "@/components/Footer";
+import NoiseToCalm from "@/components/NoiseToCalm";
+import StateExplorer from "@/components/StateExplorer";
+import SignatureRitualsHorizontal from "@/components/SignatureRitualsHorizontal";
+import PhilosophyStory from "@/components/PhilosophyStory";
+import InteractiveSpace from "@/components/InteractiveSpace";
+import LoyaltyJourney from "@/components/LoyaltyJourney";
+import GiftingExperience from "@/components/GiftingExperience";
+import IntimateStories from "@/components/IntimateStories";
+import BookingWizard from "@/components/BookingWizard";
 
 export default function Home() {
-  return (
-    <main className="relative min-h-screen" style={{ backgroundColor: "var(--bg)" }}>
-      {/* Ambient floating particles */}
-      <div className="fixed inset-0 z-0 pointer-events-none h-screen overflow-hidden">
-        <FloatingParticles />
-      </div>
+  const [isLoading, setIsLoading] = useState(true);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
 
-      {/* ── Sections ─────────────────────────────── */}
-      <div className="relative z-10">
-        <SiteHeader />
-        <Hero />
-        <ServicesNav />
-        <MassageSection />
-        <AdditionsSection />
-        <CavitationSection />
-        <FacialCleansingSection />
-        <MoroccanBathSection />
-        <HairServicesSection />
-        <ThreadBraidingSection />
-        <SpaSection />
-        <WaxSection />
-        <HairTreatmentsSection />
-        <Footer />
-      </div>
-    </main>
+  return (
+    <>
+      <PreLoader onComplete={() => setIsLoading(false)} />
+
+      {!isLoading && (
+        <SmoothScroll>
+          <main className="relative min-h-screen bg-[#FAF7F2] transition-colors duration-1000">
+            {/* Organic texture grain layer */}
+            <div className="fixed inset-0 w-screen h-screen bg-transparent noise-overlay opacity-[0.04] mix-blend-overlay pointer-events-none z-[998]" />
+
+            {/* Navigation and Menu */}
+            <AdaptiveHeader onOpenBooking={() => setIsBookingOpen(true)} />
+
+            {/* Cinematic scene flow */}
+            <div className="relative z-10">
+              <Hero />
+              <NoiseToCalm />
+              <StateExplorer />
+              <SignatureRitualsHorizontal />
+              <PhilosophyStory />
+              <InteractiveSpace />
+              <LoyaltyJourney />
+              <GiftingExperience />
+              <IntimateStories onOpenBooking={() => setIsBookingOpen(true)} />
+            </div>
+
+            {/* Guided consultation booking drawer */}
+            <BookingWizard isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)} />
+          </main>
+        </SmoothScroll>
+      )}
+    </>
   );
 }
